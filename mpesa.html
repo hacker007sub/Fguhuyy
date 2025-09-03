@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M-Pesa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #1c2526;
+            color: #e0e0e0;
+            height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            background: linear-gradient(90deg, #1a1f20, #121212);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid #2d3a3b;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .back-button {
+            width: 24px;
+            height: 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .back-button:hover {
+            transform: translateX(-2px);
+        }
+
+        .back-button svg {
+            width: 100%;
+            height: 100%;
+            fill: #b0b0b0;
+            transition: fill 0.2s;
+        }
+
+        .back-button:hover svg {
+            fill: #fff;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #4caf50, #45a049);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            margin-right: 12px;
+        }
+
+        .title {
+            font-size: 18px;
+            font-weight: 500;
+            color: #fff;
+            letter-spacing: 0.5px;
+        }
+
+        .menu-dots {
+            font-size: 24px;
+            color: #b0b0b0;
+            cursor: pointer;
+            transition: color 0.2s;
+            margin-left: auto;
+        }
+
+        .menu-dots:hover {
+            color: #fff;
+        }
+
+        .message-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 16px;
+            background: linear-gradient(to bottom, #1c2526, #0f1415);
+            scrollbar-width: thin;
+            scrollbar-color: #3d4d4e #1a1f20;
+        }
+
+        .message-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .message-container::-webkit-scrollbar-track {
+            background: #1a1f20;
+        }
+
+        .message-container::-webkit-scrollbar-thumb {
+            background-color: #3d4d4e;
+            border-radius: 4px;
+            border: 2px solid #1a1f20;
+        }
+
+        .message {
+            background: linear-gradient(135deg, #2e3b3c, #263539);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            max-width: 85%;
+            position: relative;
+            border: 1px solid #3d4d4e;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.3s ease-in;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: #757575;
+            text-align: right;
+            margin-top: 6px;
+            font-weight: 400;
+            border-bottom: 1px solid #757575;
+        }
+
+        .date-in-message {
+            border-bottom: 1px solid #757575;
+        }
+
+        .ripple {
+            position: absolute;
+            background: rgba(255, 152, 0, 0.3);
+            border-radius: 50%;
+            transform: scale(0);
+            animation: rippleEffect 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes rippleEffect {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        .footer {
+            padding: 12px;
+            background: linear-gradient(90deg, #121212, #1a1f20);
+            text-align: center;
+            color: #757575;
+            font-size: 12px;
+            border-top: 1px solid #2d3a3b;
+            box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .footer a {
+            color: #ff9800;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .footer a:hover {
+            color: #ffb74d;
+        }
+
+        .edit-form-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+        }
+
+        .edit-form {
+            background: linear-gradient(135deg, #2e3b3c, #263539);
+            border-radius: 12px;
+            padding: 20px;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid #3d4d4e;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .edit-form label {
+            color: #e0e0e0;
+            font-size: 14px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .edit-form input, .edit-form textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            background: #1a1f20;
+            border: 1px solid #3d4d4e;
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 14px;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .edit-form textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .edit-form button {
+            background: linear-gradient(135deg, #4caf50, #45a049);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .edit-form button:hover {
+            background: linear-gradient(135deg, #66bb6a, #4caf50);
+        }
+
+        .edit-form .cancel-button {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+        }
+
+        .edit-form .cancel-button:hover {
+            background: linear-gradient(135deg, #ffb74d, #ff9800);
+        }
+
+        .error-message {
+            color: #ff4444;
+            text-align: center;
+            padding: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="back-button" onclick="goBack()">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+            </svg>
+        </div>
+        <div class="header-left">
+            <div class="avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="title">M-Pesa</div>
+        </div>
+        <div class="menu-dots">⋮</div>
+    </div>
+
+    <div class="message-container">
+        <!-- Mensagens serão carregadas dinamicamente aqui -->
+    </div>
+
+    <div class="footer">
+        Não é possivel responder a este código curto. <a href="#">Saiba mais</a>
+    </div>
+
+    <div class="edit-form-container" id="editFormContainer">
+        <div class="edit-form">
+            <label for="editMessage">Mensagem:</label>
+            <textarea id="editMessage" placeholder="Digite o novo texto da mensagem"></textarea>
+            <label for="editDateTime">Data e Horário (ex: sexta-feira · 09:57):</label>
+            <input type="text" id="editDateTime" placeholder="Digite a nova data e horário">
+            <button id="saveMessageButton">Salvar</button>
+            <button id="cancelEditButton" class="cancel-button">Cancelar</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+        import { getDatabase, ref, onValue, set, update } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDMQfpWbqjy20eiapMlTwYF3ZpcxqKt-BQ",
+            authDomain: "vodacom-a80a4.firebaseapp.com",
+            databaseURL: "https://vodacom-a80a4-default-rtdb.firebaseio.com",
+            projectId: "vodacom-a80a4",
+            storageBucket: "vodacom-a80a4.appspot.com",
+            messagingSenderId: "346119895285"
+        };
+
+        const defaultMessages = [
+            {
+                text: "2:58 PM o novo saldo M-Pesa e de 14.52MT. Aproveita e transfere SEM TAXAS de M-Pesa para M-Pesa. Em caso de duvida, liga 100.",
+                time: "quarta-feira · 17:00"
+            },
+            {
+                text: "CHQ8H5VEQ5K confirmado. Compra de 5.0 Mins atraves do M-Pesa no dia 26/8/25 as 3:17 PM no valor de 2.00MT. O novo saldo M-Pesa e de 12.52MT. Em caso de duvida, liga 100. M-Pesa e facil!",
+                time: "quarta-feira · 11:27"
+            },
+            {
+                text: "CHR1H65M9R5 confirmado. Compra de 286 MB atraves do M-Pesa no dia 27/8/25 as 11:27 AM no valor de 10.00MT. O novo saldo M-Pesa e de 2.52MT. Em caso de duvida, liga 100. M-Pesa e facil!",
+                time: "quarta-feira · 11:00"
+            },
+            {
+                text: "CHROH6AMXAC confirmado. Compra de 5.0 Mins atraves do M-Pesa no dia 27/8/25 as 5:00 PM no valor de 2.00MT. O novo saldo M-Pesa e de 0.52MT. Em caso de duvida, liga 100. M-Pesa e facil!",
+                time: "quarta-feira · 17:00"
+            },
+            {
+                text: "CHR9K3L7P8X confirmado. Recarga de 1GB atraves do M-Pesa no dia 28/8/25 as 9:15 AM no valor de 5.00MT. O novo saldo M-Pesa e de 10.52MT. Em caso de duvida, liga 100. M-Pesa e facil!",
+                time: "quinta-feira · 09:15"
+            },
+            {
+                text: "CHM4J9R2Q5W confirmado. Transferencia de 3.00MT para 12345 no dia 28/7/25 as 1:30 PM. O novo saldo M-Pesa e de 7.52MT. Em caso de duvida, liga 100. M-Pesa e facil!",
+                time: "quinta-feira · 13:30"
+            },
+            {
+                text: "CHR5P7N3M6Y confirmado. Compra de 500 MB atraves do M-Pesa no dia 29/7/25 as 8:45 AM no valor de 3.50MT. O novo saldo M-Pesa e de 4.02MT. Em caso de duvida, liga 100. M-Pesa e facil!",
+                time: "sexta-feira · 08:45"
+            },
+            {
+                text: "Confirmado CHN7H4U5G5P. Aos 29/7/25 as 9:15 AM levantaste 400,00MT no agente 42162 - 1-MUNYESHYIAKA PIERRE. O novo saldo M-Pesa e de 20.52MT e a taxa foi de 10.00MT. Em caso de duvida, liga 100. M-Pesa e facil!",
+                time: "sexta · 9:15"
+            }
+        ];
+
+        // Inicializar Firebase
+        let app, db, messagesRef;
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getDatabase(app);
+            messagesRef = ref(db, 'messages');
+            console.log("Firebase inicializado com sucesso.");
+        } catch (error) {
+            console.error("Erro ao inicializar Firebase:", error);
+            displayError("Erro ao conectar com o banco de dados. Exibindo mensagens padrão.");
+            renderMessages(defaultMessages);
+        }
+
+        // Função para exibir mensagens
+        function renderMessages(messages) {
+            const container = document.querySelector('.message-container');
+            container.innerHTML = '';
+            messages.forEach((msg, index) => {
+                let processedText = msg.text.replace(/(\d{1,2}\/\d{1,2}\/\d{2} as \d{1,2}:\d{2} [AP]M)/g, '<span class="date-in-message">$1</span>');
+                const div = document.createElement('div');
+                div.classList.add('message');
+                div.innerHTML = `${processedText}<div class="message-time">${msg.time}</div>`;
+                div.dataset.index = index;
+                div.onclick = (event) => handleMessageClick(event, div);
+                container.appendChild(div);
+            });
+            console.log("Mensagens renderizadas no DOM. Total:", messages.length);
+            console.log("Conteúdo do message-container:", container.innerHTML);
+        }
+
+        // Função para exibir mensagem de erro
+        function displayError(message) {
+            const container = document.querySelector('.message-container');
+            const errorDiv = document.createElement('div');
+            errorDiv.classList.add('error-message');
+            errorDiv.textContent = message;
+            container.appendChild(errorDiv);
+        }
+
+        // Carregar mensagens do Firebase
+        if (messagesRef) {
+            try {
+                onValue(messagesRef, (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        console.log("Mensagens carregadas do Firebase:", data);
+                        renderMessages(data);
+                    } else {
+                        console.log("Nenhuma mensagem encontrada no Firebase. Inicializando com mensagens padrão.");
+                        set(messagesRef, defaultMessages)
+                            .then(() => {
+                                console.log("Mensagens padrão salvas no Firebase com sucesso.");
+                                renderMessages(defaultMessages);
+                            })
+                            .catch((error) => {
+                                console.error("Erro ao salvar mensagens padrão no Firebase:", error);
+                                displayError("Erro ao carregar mensagens. Exibindo mensagens padrão.");
+                                renderMessages(defaultMessages);
+                            });
+                    }
+                }, (error) => {
+                    console.error("Erro ao carregar mensagens do Firebase:", error);
+                    displayError("Erro ao carregar mensagens do banco de dados. Exibindo mensagens padrão.");
+                    renderMessages(defaultMessages);
+                });
+            } catch (error) {
+                console.error("Erro ao configurar o listener do Firebase:", error);
+                displayError("Erro ao conectar com o banco de dados. Exibindo mensagens padrão.");
+                renderMessages(defaultMessages);
+            }
+        } else {
+            console.warn("Firebase não inicializado. Exibindo mensagens padrão.");
+            renderMessages(defaultMessages);
+        }
+
+        let currentMessageElement = null;
+        const clickCounts = new Map();
+        const clickTimeouts = new Map();
+
+        function goBack() {
+            window.history.back();
+        }
+
+        function createRipple(event, element) {
+            const rect = element.getBoundingClientRect();
+            const ripple = document.createElement('span');
+            const diameter = Math.max(rect.width, rect.height);
+            const radius = diameter / 2;
+
+            ripple.style.width = ripple.style.height = `${diameter}px`;
+            ripple.style.left = `${event.clientX - rect.left - radius}px`;
+            ripple.style.top = `${event.clientY - rect.top - radius}px`;
+            ripple.classList.add('ripple');
+
+            element.appendChild(ripple);
+
+            ripple.addEventListener('animationend', () => {
+                ripple.remove();
+            });
+        }
+
+        function handleMessageClick(event, element) {
+            createRipple(event, element);
+
+            const elementId = element.dataset.id || Math.random().toString(36).substr(2, 9);
+            element.dataset.id = elementId;
+
+            const currentCount = (clickCounts.get(elementId) || 0) + 1;
+            clickCounts.set(elementId, currentCount);
+
+            clearTimeout(clickTimeouts.get(elementId));
+            clickTimeouts.set(elementId, setTimeout(() => {
+                clickCounts.set(elementId, 0);
+            }, 2000));
+
+            if (currentCount === 3) {
+                showEditForm(element);
+                clickCounts.set(elementId, 0);
+            }
+        }
+
+        function showEditForm(element) {
+            currentMessageElement = element;
+            const editFormContainer = document.getElementById('editFormContainer');
+            const editMessage = document.getElementById('editMessage');
+            const editDateTime = document.getElementById('editDateTime');
+
+            const clone = element.cloneNode(true);
+            clone.querySelector('.message-time').remove();
+            editMessage.value = clone.innerText.trim();
+            editDateTime.value = element.querySelector('.message-time').textContent;
+
+            editFormContainer.style.display = 'flex';
+            console.log("Formulário de edição aberto para mensagem com índice:", element.dataset.index);
+        }
+
+        function saveMessage() {
+            if (!currentMessageElement) return;
+
+            const newText = document.getElementById('editMessage').value;
+            const newTime = document.getElementById('editDateTime').value;
+            const index = parseInt(currentMessageElement.dataset.index);
+
+            if (messagesRef) {
+                try {
+                    update(ref(db, `messages/${index}`), {
+                        text: newText,
+                        time: newTime
+                    })
+                        .then(() => {
+                            console.log("Mensagem atualizada com sucesso no Firebase. Índice:", index);
+                        })
+                        .catch((error) => {
+                            console.error("Erro ao atualizar mensagem no Firebase:", error);
+                            displayError("Erro ao salvar mensagem no banco de dados.");
+                        });
+                } catch (error) {
+                    console.error("Erro ao tentar salvar mensagem:", error);
+                    displayError("Erro ao salvar mensagem.");
+                }
+            } else {
+                console.warn("Firebase não inicializado. Não foi possível salvar a mensagem.");
+                displayError("Erro ao salvar mensagem: banco de dados não disponível.");
+            }
+
+            closeEditForm();
+        }
+
+        function closeEditForm() {
+            const editFormContainer = document.getElementById('editFormContainer');
+            editFormContainer.style.display = 'none';
+            currentMessageElement = null;
+            document.getElementById('editMessage').value = '';
+            document.getElementById('editDateTime').value = '';
+            console.log("Formulário de edição fechado.");
+        }
+
+        // Attach event listeners programmatically
+        document.getElementById('saveMessageButton').addEventListener('click', saveMessage);
+        document.getElementById('cancelEditButton').addEventListener('click', closeEditForm);
+
+        const messageContainer = document.querySelector('.message-container');
+        messageContainer.addEventListener('scroll', () => {
+            messageContainer.style.scrollBehavior = 'smooth';
+        });
+    </script>
+</body>
+</html>
